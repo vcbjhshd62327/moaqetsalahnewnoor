@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>مواقيت الصلاة</title>
+
+<style>
+
+*{
+    box-sizing:border-box;
+    -webkit-tap-highlight-color:transparent;
+}
+
+body{
+    margin:0;
+    font-family:Tahoma,Arial,sans-serif;
+    background:
+    radial-gradient(circle at top,#17483d,#0a211d 55%,#06120f);
+    color:#fff;
+    min-height:100vh;
+}
+
+header{
+    text-align:center;
+    padding:25px 15px 20px;
+    background:rgba(0,0,0,.20);
+    border-bottom:1px solid rgba(255,255,255,.08);
+}
+
+header h1{
+    margin:0;
+    font-size:27px;
+}
+
+header p{
+    margin:8px 0 0;
+    color:#b7d4cc;
+    font-size:14px;
+}
+
+.container{
+    width:min(650px,94%);
+    margin:auto;
+    padding:18px 0 35px;
+}
+
+.card{
+    background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.10);
+    border-radius:23px;
+    padding:18px;
+    margin-bottom:15px;
+    box-shadow:0 12px 35px rgba(0,0,0,.22);
+    backdrop-filter:blur(10px);
+}
+
+/* =========================
+   الموقع والتاريخ
+========================= */
+
+.location{
+    text-align:center;
+}
+
+.location-name{
+    font-size:22px;
+    font-weight:bold;
+    color:#e3c85d;
+}
+
+.date{
+    margin-top:8px;
+    color:#c0d5cf;
+    line-height:1.8;
+    font-size:14px;
+}
+
+/* =========================
+   الصلاة القادمة
+========================= */
+
+.next-prayer{
+    text-align:center;
+    padding:22px 10px;
+    border-radius:20px;
+    background:
+    linear-gradient(
+        145deg,
+        rgba(212,175,55,.17),
+        rgba(255,255,255,.04)
+    );
+}
+
+.next-label{
+    color:#b9cec8;
+    font-size:14px;
+}
+
+.next-name{
+    font-size:27px;
+    margin:8px 0;
+    color:#e4c95e;
+    font-weight:bold;
+}
+
+.next-time{
+    font-size:21px;
+    color:#fff;
+}
+
+.countdown{
+    margin-top:12px;
+    font-size:25px;
+    font-weight:bold;
+    letter-spacing:1px;
+}
+
+/* =========================
+   مواقيت الصلاة
+========================= */
+
+.prayers{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:11px;
+}
+
+.prayer{
+    padding:17px 12px;
+    border-radius:17px;
+    background:rgba(255,255,255,.055);
+    border:1px solid rgba(255,255,255,.07);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    transition:.2s;
+}
+
+.prayer.active{
+    border-color:#d4af37;
+    background:rgba(212,175,55,.13);
+    transform:scale(1.02);
+}
+
+.prayer-info{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+}
+
+.prayer-name{
+    font-size:15px;
+    color:#dce9e5;
+}
+
+.prayer-icon{
+    font-size:20px;
+}
+
+.prayer-time{
+    font-size:18px;
+    font-weight:bold;
+    color:#e1c45b;
+}
+
+/* =========================
+   أزرار
+========================= */
+
+.buttons{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+}
+
+button{
+    border:none;
+    border-radius:14px;
+    padding:13px 10px;
+    font-family:inherit;
+    font-size:14px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.primary{
+    background:#d4af37;
+    color:#17221e;
+}
+
+.secondary{
+    background:rgba(255,255,255,.09);
+    color:white;
+    border:1px solid rgba(255,255,255,.10);
+}
+
+/* =========================
+   المدينة
+========================= */
+
+.city-box{
+    display:none;
+    margin-top:13px;
+}
+
+.city-box input{
+    width:100%;
+    padding:13px;
+    border:none;
+    outline:none;
+    border-radius:13px;
+    background:rgba(255,255,255,.08);
+    color:#fff;
+    font-family:inherit;
+    margin-bottom:9px;
+}
+
+.city-box input::placeholder{
+    color:#9eb8b1;
+}
+
+/* =========================
+   الحالة
+========================= */
+
+.status{
+    text-align:center;
+    padding:11px;
+    border-radius:13px;
+    background:rgba(255,255,255,.05);
+    color:#bcd3cc;
+    font-size:13px;
+}
+
+.status.success{
+    color:#8ce5bd;
+}
+
+.status.error{
+    color:#ffaaa0;
+}
+
+/* =========================
+   طريقة الحساب
+========================= */
+
+.method{
+    text-align:center;
+    color:#9fbab4;
+    font-size:12px;
+    line-height:1.8;
+}
+
+/* =========================
+   تحميل
+========================= */
+
+.loading{
+    text-align:center;
+    color:#d4af37;
+    padding:20px;
+}
+
+/* =========================
+   موبايل
+========================= */
+
+@media(max-width:400px){
+
+    .prayers{
+        grid-template-columns:1fr;
+    }
+
+    .buttons{
+        grid-template-columns:1fr;
+    }
+
+    .countdown{
+        font-size:22px;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>🕌 مواقيت الصلاة</h1>
+
+<p>مواقيت الصلاة حسب موقعك الحالي</p>
+
+</header>
+
+
+<div class="container">
+
+
+<!-- =====================
+     الموقع والتاريخ
+===================== -->
+
+<div class="card">
+
+<div class="location">
+
+<div id="locationName"
+     class="location-name">
+    جاري تحديد الموقع...
+</div>
+
+<div id="date"
+     class="date">
+    جاري تحميل التاريخ...
+</div>
+
+</div>
+
+</div>
+
+
+<!-- =====================
+     الصلاة القادمة
+===================== -->
+
+<div class="card">
+
+<div class="next-prayer">
+
+<div class="next-label">
+    الصلاة القادمة
+</div>
+
+<div id="nextName"
+     class="next-name">
+    --
+</div>
+
+<div id="nextTime"
+     class="next-time">
+    --
+</div>
+
+<div id="countdown"
+     class="countdown">
+    --:--:--
+</div>
+
+</div>
+
+</div>
+
+
+<!-- =====================
+     المواقيت
+===================== -->
+
+<div class="card">
+
+<div id="prayers"
+     class="prayers">
+
+<div class="loading">
+    جاري تحميل المواقيت...
+</div>
+
+</div>
+
+</div>
+
+
+<!-- =====================
+     التحكم
+===================== -->
+
+<div class="card">
+
+<div class="buttons">
+
+<button class="primary"
+        onclick="getLocation()">
+    📍 تحديد موقعي
+</button>
+
+<button class="secondary"
+        onclick="toggleCity()">
+    🏙️ اختيار مدينة
+</button>
+
+</div>
+
+
+<div id="cityBox"
+     class="city-box">
+
+<input
+id="city"
+type="text"
+placeholder="مثال: Cairo">
+
+<input
+id="country"
+type="text"
+placeholder="مثال: Egypt">
+
+<button
+class="primary"
+style="width:100%"
+onclick="loadByCity()">
+    🔎 عرض المواقيت
+</button>
+
+</div>
+
+</div>
+
+
+<!-- =====================
+     الحالة
+===================== -->
+
+<div class="card">
+
+<div id="status"
+     class="status">
+    جاري بدء التطبيق...
+</div>
+
+</div>
+
+
+<!-- =====================
+     طريقة الحساب
+===================== -->
+
+<div class="card">
+
+<div class="method">
+
+طريقة الحساب الافتراضية:
+<br>
+
+<strong>
+الهيئة المصرية العامة للمساحة
+</strong>
+
+<br>
+
+يمكن تغيير طريقة الحساب لاحقًا من إعدادات التطبيق.
+
+</div>
+
+</div>
+
+
+</div>
+
+
+<script>
+
+/*
+====================================================
+AlAdhan API
+====================================================
+
+API:
+https://api.aladhan.com/v1
+
+Method 5:
+Egyptian General Authority of Survey
+
+====================================================
+*/
+
+
+const API =
+"https://api.aladhan.com/v1";
+
+
+const CALCULATION_METHOD = 5;
+
+
+/*
+====================================================
+الصلوات
+====================================================
+*/
+
+const prayerList = [
+
+    {
+        key:"Fajr",
+        name:"الفجر",
+        icon:"🌙"
+    },
+
+    {
+        key:"Sunrise",
+        name:"الشروق",
+        icon:"🌅"
+    },
+
+    {
+        key:"Dhuhr",
+        name:"الظهر",
+        icon:"☀️"
+    },
+
+    {
+        key:"Asr",
+        name:"العصر",
+        icon:"🌤️"
+    },
+
+    {
+        key:"Maghrib",
+        name:"المغرب",
+        icon:"🌇"
+    },
+
+    {
+        key:"Isha",
+        name:"العشاء",
+        icon:"🌌"
+    }
+
+];
+
+
+let prayerTimes = {};
+
+let currentDateData = null;
+
+let countdownTimer = null;
+
+let currentLocationName = "";
+
+let userTimezone =
+    Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+
+/*
+====================================================
+الحصول على تاريخ اليوم
+====================================================
+*/
+
+function getToday(){
+
+    const now = new Date();
+
+    const day =
+        String(now.getDate()).padStart(2,"0");
+
+    const month =
+        String(now.getMonth()+1).padStart(2,"0");
+
+    const year =
+        now.getFullYear();
+
+    return `${day}-${month}-${year}`;
+}
+
+
+/*
+====================================================
+تحديد الموقع
+====================================================
+*/
+
+function getLocation(){
+
+    const status =
+        document.getElementById("status");
+
+    status.textContent =
+        "جاري تحديد موقعك...";
+
+    status.className =
+        "status";
+
+    if(!navigator.geolocation){
+
+        status.textContent =
+            "جهازك لا يدعم تحديد الموقع.";
+
+        status.className =
+            "status error";
+
+        return;
+    }
+
+
+    navigator.geolocation.getCurrentPosition(
+
+        function(position){
+
+            const lat =
+                position.coords.latitude;
+
+            const lon =
+                position.coords.longitude;
+
+
+            currentLocationName =
+                "موقعك الحالي";
+
+
+            document.getElementById(
+                "locationName"
+            ).textContent =
+                "📍 " + currentLocationName;
+
+
+            loadPrayerTimesByCoordinates(
+                lat,
+                lon
+            );
+
+        },
+
+
+        function(error){
+
+            status.textContent =
+                "تعذر الوصول إلى موقعك. يمكنك اختيار المدينة يدويًا.";
+
+            status.className =
+                "status error";
+
+        },
+
+
+        {
+            enableHighAccuracy:true,
+            timeout:15000,
+            maximumAge:300000
+        }
+
+    );
+
+}
+
+
+/*
+====================================================
+تحميل المواقيت بالإحداثيات
+====================================================
+*/
+
+async function loadPrayerTimesByCoordinates(
+    lat,
+    lon
+){
+
+    const date =
+        getToday();
+
+
+    const url =
+        `${API}/timings/${date}` +
+        `?latitude=${encodeURIComponent(lat)}` +
+        `&longitude=${encodeURIComponent(lon)}` +
+        `&method=${CALCULATION_METHOD}` +
+        `&school=0`;
+
+
+    await fetchPrayerData(
+        url
+    );
+
+}
+
+
+/*
+====================================================
+تحميل حسب المدينة
+====================================================
+*/
+
+async function loadByCity(){
+
+    const city =
+        document
+        .getElementById("city")
+        .value
+        .trim();
+
+
+    const country =
+        document
+        .getElementById("country")
+        .value
+        .trim();
+
+
+    if(!city || !country){
+
+        setStatus(
+            "اكتب اسم المدينة والدولة أولاً.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    currentLocationName =
+        `${city}، ${country}`;
+
+
+    document.getElementById(
+        "locationName"
+    ).textContent =
+        "🏙️ " + currentLocationName;
+
+
+    const date =
+        getToday();
+
+
+    const url =
+        `${API}/timingsByCity/${date}` +
+        `?city=${encodeURIComponent(city)}` +
+        `&country=${encodeURIComponent(country)}` +
+        `&method=${CALCULATION_METHOD}` +
+        `&school=0`;
+
+
+    await fetchPrayerData(
+        url
+    );
+
+}
+
+
+/*
+====================================================
+طلب API
+====================================================
+*/
+
+async function fetchPrayerData(url){
+
+    const status =
+        document.getElementById("status");
+
+
+    const prayers =
+        document.getElementById("prayers");
+
+
+    prayers.innerHTML =
+        `<div class="loading">
+            جاري تحميل مواقيت الصلاة...
+        </div>`;
+
+
+    status.textContent =
+        "جاري الاتصال بخدمة المواقيت...";
+
+    status.className =
+        "status";
+
+
+    try{
+
+        const response =
+            await fetch(url);
+
+
+        if(!response.ok){
+
+            throw new Error(
+                "API request failed"
+            );
+
+        }
+
+
+        const result =
+            await response.json();
+
+
+        if(
+            !result ||
+            result.code !== 200 ||
+            !result.data
+        ){
+
+            throw new Error(
+                "Invalid API response"
+            );
+
+        }
+
+
+        currentDateData =
+            result.data;
+
+
+        prayerTimes =
+            result.data.timings;
+
+
+        renderDate(
+            result.data.date
+        );
+
+
+        renderPrayers();
+
+
+        startCountdown();
+
+
+        status.textContent =
+            "تم تحميل مواقيت الصلاة بنجاح ✓";
+
+        status.className =
+            "status success";
+
+
+    }catch(error){
+
+        console.error(error);
+
+
+        prayers.innerHTML =
+            `<div class="loading">
+                ❌ تعذر تحميل المواقيت
+                <br><br>
+                تأكد من اتصال الإنترنت وحاول مرة أخرى.
+            </div>`;
+
+
+        status.textContent =
+            "حدث خطأ أثناء الاتصال بخدمة المواقيت.";
+
+        status.className =
+            "status error";
+
+    }
+
+}
+
+
+/*
+====================================================
+عرض التاريخ
+====================================================
+*/
+
+function renderDate(dateData){
+
+    if(!dateData) return;
+
+
+    const readable =
+        dateData.readable || "";
+
+
+    const hijri =
+        dateData.hijri;
+
+
+    let hijriText = "";
+
+
+    if(hijri){
+
+        hijriText =
+            `${hijri.day} ${hijri.month.ar} ${hijri.year} هـ`;
+
+    }
+
+
+    document.getElementById(
+        "date"
+    ).innerHTML =
+        `${readable}<br>${hijriText}`;
+
+}
+
+
+/*
+====================================================
+عرض الصلوات
+====================================================
+*/
+
+function renderPrayers(){
+
+    const container =
+        document.getElementById("prayers");
+
+
+    container.innerHTML = "";
+
+
+    prayerList.forEach(
+        prayer => {
+
+
+            const rawTime =
+                prayerTimes[
+                    prayer.key
+                ] || "--:--";
+
+
+            const time =
+                cleanTime(rawTime);
+
+
+            const div =
+                document.createElement("div");
+
+
+            div.className =
+                "prayer";
+
+
+            div.id =
+                "prayer-" +
+                prayer.key;
+
+
+            div.innerHTML = `
+
+                <div class="prayer-info">
+
+                    <span class="prayer-name">
+                        ${prayer.name}
+                    </span>
+
+                    <span class="prayer-icon">
+                        ${prayer.icon}
+                    </span>
+
+                </div>
+
+                <div class="prayer-time">
+                    ${formatArabicTime(time)}
+                </div>
+
+            `;
+
+
+            container.appendChild(div);
+
+        }
+    );
+
+}
+
+
+/*
+====================================================
+تنظيف الوقت
+====================================================
+*/
+
+function cleanTime(time){
+
+    if(!time) return null;
+
+
+    /*
+      بعض استجابات API قد تحتوي
+      على المنطقة الزمنية بين قوسين.
+    */
+
+    return time
+        .replace(/\s*\(.+?\)/g,"")
+        .trim()
+        .substring(0,5);
+
+}
+
+
+/*
+====================================================
+تحويل الأرقام إلى عربية
+====================================================
+*/
+
+function arabicNumbers(value){
+
+    return String(value)
+        .replace(/\d/g,
+            d =>
+            "٠١٢٣٤٥٦٧٨٩"[d]
+        );
+
+}
+
+
+/*
+====================================================
+تنسيق الساعة
+====================================================
+*/
+
+function formatArabicTime(time){
+
+    if(!time || time === "--:--")
+        return "--:--";
+
+
+    const parts =
+        time.split(":");
+
+
+    let hour =
+        parseInt(parts[0],10);
+
+
+    const minute =
+        parts[1];
+
+
+    const period =
+        hour >= 12
+        ? "م"
+        : "ص";
+
+
+    hour =
+        hour % 12 || 12;
+
+
+    return (
+        arabicNumbers(
+            String(hour).padStart(2,"0")
+        )
+        +
+        ":"
+        +
+        arabicNumbers(minute)
+        +
+        " "
+        +
+        period
+    );
+
+}
+
+
+/*
+====================================================
+الحصول على وقت الصلاة كـ Date
+====================================================
+*/
+
+function prayerDate(time){
+
+    const parts =
+        time.split(":");
+
+
+    const hour =
+        parseInt(parts[0],10);
+
+
+    const minute =
+        parseInt(parts[1],10);
+
+
+    const now =
+        new Date();
+
+
+    const date =
+        new Date();
+
+
+    date.setHours(
+        hour,
+        minute,
+        0,
+        0
+    );
+
+
+    return date;
+
+}
+
+
+/*
+====================================================
+الصلاة القادمة
+====================================================
+*/
+
+function getNextPrayer(){
+
+    const now =
+        new Date();
+
+
+    let next = null;
+
+
+    for(
+        const prayer of prayerList
+    ){
+
+        const time =
+            cleanTime(
+                prayerTimes[
+                    prayer.key
+                ]
+            );
+
+
+        if(!time) continue;
+
+
+        const prayerTime =
+            prayerDate(time);
+
+
+        if(
+            prayerTime.getTime()
+            >
+            now.getTime()
+        ){
+
+            next = {
+                ...prayer,
+                time,
+                date:prayerTime
+            };
+
+            break;
+
+        }
+
+    }
+
+
+    /*
+      لو خلصت كل صلوات اليوم
+      نستخدم فجر اليوم التالي.
+    */
+
+    if(!next){
+
+        const fajr =
+            cleanTime(
+                prayerTimes.Fajr
+            );
+
+
+        if(fajr){
+
+            const tomorrow =
+                prayerDate(fajr);
+
+
+            tomorrow.setDate(
+                tomorrow.getDate()+1
+            );
+
+
+            next = {
+                ...prayerList[0],
+                time:fajr,
+                date:tomorrow
+            };
+
+        }
+
+    }
+
+
+    return next;
+
+}
+
+
+/*
+====================================================
+عداد الصلاة القادمة
+====================================================
+*/
+
+function startCountdown(){
+
+    if(countdownTimer){
+
+        clearInterval(
+            countdownTimer
+        );
+
+    }
+
+
+    updateCountdown();
+
+
+    countdownTimer =
+        setInterval(
+            updateCountdown,
+            1000
+        );
+
+}
+
+
+function updateCountdown(){
+
+    if(!Object.keys(prayerTimes).length)
+        return;
+
+
+    const next =
+        getNextPrayer();
+
+
+    if(!next) return;
+
+
+    document.getElementById(
+        "nextName"
+    ).textContent =
+        next.icon +
+        " " +
+        next.name;
+
+
+    document.getElementById(
+        "nextTime"
+    ).textContent =
+        formatArabicTime(
+            next.time
+        );
+
+
+    const now =
+        new Date();
+
+
+    let diff =
+        next.date.getTime()
+        -
+        now.getTime();
+
+
+    if(diff < 0)
+        diff = 0;
+
+
+    const hours =
+        Math.floor(
+            diff / 3600000
+        );
+
+
+    const minutes =
+        Math.floor(
+            (diff % 3600000)
+            / 60000
+        );
+
+
+    const seconds =
+        Math.floor(
+            (diff % 60000)
+            / 1000
+        );
+
+
+    document.getElementById(
+        "countdown"
+    ).textContent =
+        `${arabicNumbers(
+            String(hours).padStart(2,"0")
+        )}:${arabicNumbers(
+            String(minutes).padStart(2,"0")
+        )}:${arabicNumbers(
+            String(seconds).padStart(2,"0")
+        )}`;
+
+
+    highlightNextPrayer(
+        next.key
+    );
+
+}
+
+
+/*
+====================================================
+تمييز الصلاة القادمة
+====================================================
+*/
+
+function highlightNextPrayer(key){
+
+    document
+    .querySelectorAll(".prayer")
+    .forEach(
+        el =>
+        el.classList.remove("active")
+    );
+
+
+    const element =
+        document.getElementById(
+            "prayer-" + key
+        );
+
+
+    if(element){
+
+        element.classList.add(
+            "active"
+        );
+
+    }
+
+}
+
+
+/*
+====================================================
+الحالة
+====================================================
+*/
+
+function setStatus(
+    message,
+    type=""
+){
+
+    const status =
+        document.getElementById(
+            "status"
+        );
+
+
+    status.textContent =
+        message;
+
+
+    status.className =
+        "status " + type;
+
+}
+
+
+/*
+====================================================
+إظهار اختيار المدينة
+====================================================
+*/
+
+function toggleCity(){
+
+    const box =
+        document.getElementById(
+            "cityBox"
+        );
+
+
+    if(
+        box.style.display === "block"
+    ){
+
+        box.style.display =
+            "none";
+
+    }else{
+
+        box.style.display =
+            "block";
+
+    }
+
+}
+
+
+/*
+====================================================
+تشغيل التطبيق
+====================================================
+*/
+
+window.addEventListener(
+    "load",
+    function(){
+
+        /*
+          نبدأ بطلب الموقع.
+          إذا رفض المستخدم، يظل
+          خيار المدينة اليدوي متاحًا.
+        */
+
+        getLocation();
+
+    }
+);
+
+</script>
+
+</body>
+</html>
